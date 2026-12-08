@@ -1,0 +1,242 @@
+/* Settings form on the left, crop / page map / PDF preview on the right (as in the zine assembler) */
+.poster-tiler {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    font-family: Arial, sans-serif;
+    /* main is a fit-content column; give the app a real width (200px = nav column) */
+    width: min(1000px, 100vw - 200px - 2 * var(--principle-padding));
+}
+
+@media (max-width: 850px) {
+    .poster-tiler { width: calc(100vw - 2 * var(--principle-padding)); }
+}
+
+.poster-tiler.drag-over {
+    outline: 3px dashed #4285f4;
+    outline-offset: 4px;
+}
+
+.poster-tiler > form {
+    flex: 0 0 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.poster-tiler fieldset {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.poster-tiler legend {
+    font-weight: bold;
+}
+
+.poster-tiler p {
+    margin: 0;
+    font-size: 0.85em;
+}
+
+.poster-tiler label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.85em;
+}
+
+/* Checkbox and radio labels keep the box beside a wrapping label */
+.poster-tiler label:has(> input[type="checkbox"], > input[type="radio"]) {
+    flex-wrap: nowrap;
+}
+
+.poster-tiler [hidden] {
+    display: none;
+}
+
+/* Visually hidden but still keyboard focusable through its label */
+#pt-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.poster-tiler button,
+.poster-tiler label.button {
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: #4285f4;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.poster-tiler label.button:focus-within,
+.poster-tiler button:focus-visible {
+    outline: 2px solid #1a56c4;
+    outline-offset: 2px;
+}
+
+.poster-tiler button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+
+.poster-tiler select,
+.poster-tiler input[type="number"] {
+    padding: 4px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    font-family: inherit;
+}
+
+/* Undo the site's tall `main input` */
+.poster-tiler input[type="number"] {
+    width: 5em;
+    line-height: normal;
+    font-size: inherit;
+}
+
+/* Small target-DPI buttons */
+.poster-tiler .pt-dpi-targets {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.poster-tiler .pt-dpi-targets button {
+    padding: 4px 8px;
+    font-size: 0.85em;
+}
+
+#pt-dpi[data-level="good"] { color: #1b6e2a; }
+#pt-dpi[data-level="ok"] { color: #7a5a00; }
+#pt-dpi[data-level="low"] { color: #a4261b; font-weight: bold; }
+
+.pt-work {
+    flex: 1 1 420px;
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pt-work section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pt-work h2 {
+    margin: 0;
+    font-size: 1.1em;
+}
+
+/* Crop stage */
+.pt-crop-stage {
+    position: relative;
+    align-self: flex-start;
+    margin: 0;
+    overflow: hidden;
+    line-height: 0;
+}
+
+main .pt-crop-stage img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 55vh;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* The huge shadow dims everything outside the crop */
+#pt-crop-box {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px solid white;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+    cursor: move;
+    touch-action: none;
+}
+
+#pt-crop-box:focus-visible {
+    border-color: #4285f4;
+    outline: none;
+}
+
+.pt-handle {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background-color: white;
+    border: 2px solid #4285f4;
+    box-sizing: border-box;
+}
+
+.pt-handle[data-corner="nw"] { left: -2px; top: -2px; cursor: nwse-resize; }
+.pt-handle[data-corner="ne"] { right: -2px; top: -2px; cursor: nesw-resize; }
+.pt-handle[data-corner="sw"] { left: -2px; bottom: -2px; cursor: nesw-resize; }
+.pt-handle[data-corner="se"] { right: -2px; bottom: -2px; cursor: nwse-resize; }
+
+/* Page map: printable areas over the picture, numbered by page */
+#pt-map {
+    width: 100%;
+    max-height: 60vh;
+    background-color: #f0f0f0;
+    border: 1px solid #ddd;
+    cursor: grab;
+    touch-action: none;
+}
+
+#pt-map:active { cursor: grabbing; }
+
+#pt-map:focus-visible {
+    outline: 2px solid #4285f4;
+    outline-offset: 2px;
+}
+
+#pt-map .pt-picture-blank {
+    fill: #ccc;
+}
+
+#pt-map .pt-cell {
+    fill: rgba(25, 118, 210, 0.06);
+    stroke: #1976d2;
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+}
+
+#pt-map .pt-cell-label {
+    fill: #1976d2;
+    font-weight: bold;
+    text-anchor: middle;
+    dominant-baseline: central;
+    stroke: white;
+    stroke-width: 3px;
+    paint-order: stroke;
+    vector-effect: non-scaling-stroke;
+}
+
+.pt-actions {
+    display: flex;
+    gap: 8px;
+}
+
+#pt-preview {
+    width: 100%;
+    height: 75vh;
+    border: 1px solid #ddd;
+    background-color: #f0f0f0;
+}

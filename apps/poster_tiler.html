@@ -1,0 +1,646 @@
+---
+layout: main
+title: Poster Tiler
+section: Applications
+last_modified_at: 2026-12-08
+extra_css: extra_css/apps/poster_tiler.css
+---
+
+<article class="poster-tiler" id="pt-app">
+  <form id="pt-form" autocomplete="off">
+    <fieldset>
+      <legend>Image</legend>
+      <p>
+        <input type="file" id="pt-file" accept="image/*">
+        <label for="pt-file" class="button">Open image</label>
+      </p>
+      <p>You can also drop or paste an image onto this page.</p>
+      <label>Crop to
+        <select name="ratio">
+          <option value="free">Freeform</option>
+          <option value="image">Original shape</option>
+          <option value="1:1">1:1</option>
+          <optgroup label="Portrait">
+            <option value="2:3">2:3</option>
+            <option value="3:4">3:4</option>
+            <option value="4:5">4:5</option>
+            <option value="5:7">5:7</option>
+            <option value="9:16">9:16</option>
+          </optgroup>
+          <optgroup label="Landscape">
+            <option value="3:2">3:2</option>
+            <option value="4:3">4:3</option>
+            <option value="5:4">5:4</option>
+            <option value="7:5">7:5</option>
+            <option value="16:9">16:9</option>
+          </optgroup>
+        </select>
+      </label>
+      <p><output id="pt-status" for="pt-file">No image loaded.</output></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Finished size</legend>
+      <label>Width <input type="number" name="width" min="0.1" step="any" value="24"></label>
+      <label>Height <input type="number" name="height" min="0.1" step="any" placeholder="from image"></label>
+      <label>Units
+        <select name="unit"><option value="in">in</option><option value="mm">mm</option></select>
+      </label>
+      <p>Width and height keep the crop's shape.</p>
+      <p><output id="pt-dpi" for="pt-file"></output></p>
+      <p class="pt-dpi-targets">Size for
+        <button type="button" data-dpi="25" title="Billboards seen from far away" disabled>25 DPI</button>
+        <button type="button" data-dpi="50" title="Building wraps and mesh banners" disabled>50 DPI</button>
+        <button type="button" data-dpi="75" title="Trade-show backdrops and vehicle wraps" disabled>75 DPI</button>
+        <button type="button" data-dpi="100" title="Banners and signs seen from across a room" disabled>100 DPI</button>
+        <button type="button" data-dpi="150" title="Large-format posters" disabled>150 DPI</button>
+        <button type="button" data-dpi="240" title="Inkjet photo prints" disabled>240 DPI</button>
+        <button type="button" data-dpi="300" title="Commercial (offset) print, viewed up close" disabled>300 DPI</button>
+      </p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pages</legend>
+      <label>Paper
+        <select name="paper">
+          <option value="612,792">Letter</option>
+          <option value="612,1008">Legal</option>
+          <option value="792,1224">Tabloid</option>
+          <option value="595.28,841.89">A4</option>
+          <option value="841.89,1190.55">A3</option>
+        </select>
+      </label>
+      <label>Orientation
+        <select name="orient">
+          <option value="auto">Fewest pages</option>
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </label>
+      <label>Margin on each page edge <input type="number" name="margin" min="0" step="any" value="0.25"></label>
+      <p>Most printers can't print to the paper's edge. The picture stays inside the margin; page numbers, join labels and the scale bar print in it.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Joins</legend>
+      <label><input type="radio" name="join" value="overlap" checked> Overlap</label>
+      <label><input type="radio" name="join" value="trim"> Trim and butt</label>
+      <label data-overlap>Overlap <input type="number" name="overlap" min="0" step="any" value="0.5"></label>
+      <label data-overlap><input type="checkbox" name="shade" checked> Shade the overlap (covered by the next page)</label>
+      <label><input type="checkbox" name="cuts" checked> Cut lines</label>
+      <p>Alignment keys</p>
+      <label><input type="checkbox" name="marks" value="crosshair" checked> Crosshairs</label>
+      <label><input type="checkbox" name="marks" value="diamond"> Diamonds (halves meet across a trimmed join)</label>
+      <label><input type="checkbox" name="marks" value="circle"> Circles</label>
+      <label><input type="checkbox" name="labels" checked> Join labels (page numbers)</label>
+      <label><input type="checkbox" name="scale" checked> Scale bar on each page</label>
+    </fieldset>
+
+    <p><button type="button" id="pt-download" disabled>Download PDF</button></p>
+  </form>
+
+  <div class="pt-work">
+    <section aria-labelledby="pt-crop-title">
+      <h2 id="pt-crop-title">Crop</h2>
+      <p>Drag the box to move it and a corner to resize. With the box focused, arrow keys move it (Shift for bigger steps) and + / − resize it.</p>
+      <figure class="pt-crop-stage" hidden>
+        <img id="pt-crop-img" alt="Image being cropped">
+        <div id="pt-crop-box" tabindex="0" role="group" aria-label="Crop area">
+          <div class="pt-handle" data-corner="nw"></div>
+          <div class="pt-handle" data-corner="ne"></div>
+          <div class="pt-handle" data-corner="sw"></div>
+          <div class="pt-handle" data-corner="se"></div>
+        </div>
+      </figure>
+    </section>
+
+    <section aria-labelledby="pt-sheets-title" data-needs-image hidden>
+      <h2 id="pt-sheets-title">Pages</h2>
+      <svg id="pt-map" tabindex="0" role="img" aria-labelledby="pt-map-caption"></svg>
+      <p id="pt-map-caption"></p>
+      <p class="pt-actions">
+        <button type="button" data-place="center">Center</button>
+        <button type="button" data-place="corner">Corner</button>
+      </p>
+    </section>
+
+    <section aria-labelledby="pt-preview-title" data-needs-image hidden>
+      <h2 id="pt-preview-title">PDF preview</h2>
+      <p id="pt-help"></p>
+      <iframe id="pt-preview" title="Tiled PDF preview" hidden></iframe>
+    </section>
+  </div>
+</article>
+
+<script type="module">
+  import { PDFDocument, StandardFonts, rgb, degrees, pushGraphicsState, popGraphicsState, rectangle, clip, endPath }
+    from 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js';
+
+  const $ = id => document.getElementById(id);
+  const app = $('pt-app');
+  const form = $('pt-form');
+  const fileInput = $('pt-file');
+  const status = $('pt-status');
+  const dpiOut = $('pt-dpi');
+  const stage = app.querySelector('.pt-crop-stage');
+  const cropImg = $('pt-crop-img');
+  const cropBox = $('pt-crop-box');
+  const map = $('pt-map');
+  const mapCaption = $('pt-map-caption');
+  const preview = $('pt-preview');
+  const help = $('pt-help');
+  const downloadButton = $('pt-download');
+
+  const UNIT = { in: 72, mm: 72 / 25.4 };   // points per unit
+  const PAPER = { '612,792': 'Letter', '612,1008': 'Legal', '792,1224': 'Tabloid', '595.28,841.89': 'A4', '841.89,1190.55': 'A3' };
+  const HELP = {
+    overlap: 'Print at 100% (actual size), not "fit to page". Cut each page along its dashed lines, lay it over the shaded strips of the pages to its left and above, line up the keys and tape or glue.',
+    trim: 'Print at 100% (actual size), not "fit to page". Cut each page along its dashed lines and butt the edges together, lining up the keys.'
+  };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  let img = null;                          // { bitmap, w, h, type, url }
+  let crop = { x: 0, y: 0, w: 1, h: 1 };   // fractions of the image
+  let offset = null;                       // picture's corner into the first page's printable area, pt; null = centered
+  let baseName = 'poster';
+  let cropCache = null;
+  let outputURL = null;
+  let buildToken = 0;
+  let buildTimer = 0;
+
+  // ---- options and page grid ----
+
+  function options() {
+    const d = new FormData(form);
+    const unit = d.get('unit');
+    const u = UNIT[unit];
+    const num = k => Math.max(0, Number(d.get(k)) || 0);
+    return {
+      unit, u,
+      width: num('width') * u, height: num('height') * u,
+      paper: d.get('paper'), orient: d.get('orient'), margin: num('margin') * u,
+      join: d.get('join'), overlap: num('overlap') * u, shade: d.has('shade'), cuts: d.has('cuts'),
+      marks: d.getAll('marks'), labels: d.has('labels'), scale: d.has('scale')
+    };
+  }
+
+  // The printable area per page, the step from one page to the next (printable less the overlap),
+  // and the fewest columns and rows that hold the picture
+  function grid(o, page) {
+    const cw = page[0] - 2 * o.margin, ch = page[1] - 2 * o.margin;
+    if (cw <= 1 || ch <= 1 || o.width <= 0 || o.height <= 0) return null;
+    const ov = o.join === 'overlap' ? Math.min(o.overlap, cw / 2, ch / 2) : 0;
+    const step = [cw - ov, ch - ov];
+    const count = (size, s) => Math.max(1, Math.ceil((size - ov) / s - 1e-9));
+    return { page, cw, ch, ov, step, cols0: count(o.width, step[0]), rows0: count(o.height, step[1]) };
+  }
+
+  function layout(o) {
+    const [a, b] = o.paper.split(',').map(Number);
+    const portrait = [Math.min(a, b), Math.max(a, b)], landscape = [portrait[1], portrait[0]];
+    let g;
+    if (o.orient === 'auto') {
+      const p = grid(o, portrait), l = grid(o, landscape);
+      g = !l || (p && p.cols0 * p.rows0 <= l.cols0 * l.rows0) ? p : l;
+    } else {
+      g = grid(o, o.orient === 'landscape' ? landscape : portrait);
+    }
+    if (!g) return null;
+    // Centered on the fewest pages; a dragged place stays within one step of the first page
+    const centered = [(g.cols0 * g.step[0] + g.ov - o.width) / 2, (g.rows0 * g.step[1] + g.ov - o.height) / 2];
+    const off = offset ? [clamp(offset[0], 0, g.step[0] * 0.999), clamp(offset[1], 0, g.step[1] * 0.999)] : centered;
+    const cols = Math.max(1, Math.ceil((off[0] + o.width - g.ov) / g.step[0] - 1e-9));
+    const rows = Math.max(1, Math.ceil((off[1] + o.height - g.ov) / g.step[1] - 1e-9));
+    return { ...g, off, cols, rows, landscape: g.page[0] > g.page[1] };
+  }
+
+  // Alignment keys in grid coordinates: on the middle of each overlap (on the cut when butted),
+  // a quarter and three quarters along each join, as in Kits Quilts' poster printing
+  function keyPoints(L) {
+    const pts = [];
+    for (let r = 0; r < L.rows; r++)
+      for (let c = 0; c < L.cols; c++) {
+        if (c + 1 < L.cols)
+          for (const f of [0.25, 0.75]) pts.push([(c + 1) * L.step[0] + L.ov / 2, r * L.step[1] + L.ch * f]);
+        if (r + 1 < L.rows)
+          for (const f of [0.25, 0.75]) pts.push([c * L.step[0] + L.cw * f, (r + 1) * L.step[1] + L.ov / 2]);
+      }
+    return pts;
+  }
+
+  function keyPath(kind, [x, y], r) {
+    const ring = k => `M${x + r * k} ${y}A${r * k} ${r * k} 0 1 0 ${x - r * k} ${y}A${r * k} ${r * k} 0 1 0 ${x + r * k} ${y}`;
+    if (kind === 'crosshair') return `M${x - r} ${y}H${x + r}M${x} ${y - r}V${y + r}${ring(0.45)}`;
+    if (kind === 'diamond') return `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
+    return `${ring(0.7)}${ring(0.12)}`;
+  }
+
+  {
+    // 24 in wide on Letter, ¼ in margins, ½ in overlap: 8 in printable, 7.5 in steps, 4 across
+    const o = { width: 1728, height: 1728, margin: 18, join: 'overlap', overlap: 36, paper: '612,792', orient: 'portrait' };
+    const L = layout(o);
+    console.assert(L.cols === 4 && L.rows === 3 && L.off[0] >= 0 && L.off[0] < L.step[0], 'poster grid', L);
+    console.assert(keyPoints({ ...L, cols: 2, rows: 2 }).length === 8, 'two keys per join');
+    const t = layout({ ...o, join: 'trim', orient: 'auto' });
+    console.assert(t.ov === 0 && t.cols * t.rows <= 12, 'trim grid', t);
+  }
+
+  // ---- PDF ----
+
+  function cropPx() {
+    const x = Math.round(crop.x * img.w), y = Math.round(crop.y * img.h);
+    return { x, y, w: Math.max(1, Math.round(crop.w * img.w)), h: Math.max(1, Math.round(crop.h * img.h)) };
+  }
+
+  // The crop at full resolution, re-encoded once per crop (also applies the photo's EXIF rotation)
+  async function croppedBytes() {
+    const c = cropPx();
+    const key = JSON.stringify(c);
+    if (cropCache?.key === key) return cropCache;
+    const canvas = document.createElement('canvas');
+    canvas.width = c.w;
+    canvas.height = c.h;
+    canvas.getContext('2d').drawImage(img.bitmap, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h);
+    const png = img.type !== 'image/jpeg';
+    const blob = await new Promise((resolve, reject) =>
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error('image too large to encode')), png ? 'image/png' : 'image/jpeg', 0.92));
+    cropCache = { key, png, data: new Uint8Array(await blob.arrayBuffer()) };
+    return cropCache;
+  }
+
+  async function buildPdf(o, L) {
+    const out = await PDFDocument.create();
+    const bytes = await croppedBytes();
+    const pic = bytes.png ? await out.embedPng(bytes.data) : await out.embedJpg(bytes.data);
+    const font = await out.embedFont(StandardFonts.Helvetica);
+    const [PW, PH] = L.page;
+    const m = o.margin;
+    const black = rgb(0, 0, 0), white = rgb(1, 1, 1);
+    const keys = keyPoints(L);
+    const keyR = 13;
+    const fs = clamp(m * 0.45, 5, 9);   // margin text size
+    const roomy = m >= fs * 1.6;        // margin text only where it fits
+    const pageNo = (r, c) => r * L.cols + c + 1;
+
+    for (let r = 0; r < L.rows; r++)
+      for (let c = 0; c < L.cols; c++) {
+        const page = out.addPage([PW, PH]);
+        const gx = c * L.step[0], gy = r * L.step[1];   // this page's printable corner, grid coords
+        const X = x => m + x - gx;                       // grid → page, from the top left
+        const Y = y => m + y - gy;
+        const left = c > 0, up = r > 0, right = c + 1 < L.cols, down = r + 1 < L.rows;
+
+        page.pushOperators(pushGraphicsState(), rectangle(m, m, L.cw, L.ch), clip(), endPath());
+        page.drawImage(pic, { x: X(L.off[0]), y: PH - Y(L.off[1] + o.height), width: o.width, height: o.height });
+        if (o.join === 'overlap' && o.shade) {
+          const shade = { color: black, opacity: 0.12 };
+          if (right) page.drawRectangle({ x: m + L.cw - L.ov, y: m, width: L.ov, height: L.ch, ...shade });
+          if (down) page.drawRectangle({ x: m, y: m, width: L.cw, height: L.ov, ...shade });
+        }
+        for (const p of keys) {
+          const [px, py] = [X(p[0]), Y(p[1])];
+          if (px < m - keyR || px > m + L.cw + keyR || py < m - keyR || py > m + L.ch + keyR) continue;
+          for (const kind of o.marks) {
+            const d = keyPath(kind, [px, py], keyR);
+            page.drawSvgPath(d, { x: 0, y: PH, borderColor: white, borderWidth: 2.5 });
+            page.drawSvgPath(d, { x: 0, y: PH, borderColor: black, borderWidth: 0.9 });
+          }
+        }
+        page.pushOperators(popGraphicsState());
+
+        // Cut lines: overlapped, the edges laid on top of a neighbour; butted, every edge with one
+        if (o.cuts) {
+          const cut = { thickness: 0.75, color: black, dashArray: [6, 4] };
+          const xs = [left && m, o.join === 'trim' && right && m + L.cw].filter(v => v !== false);
+          const ys = [up && PH - m, o.join === 'trim' && down && m].filter(v => v !== false);
+          for (const x of xs) page.drawLine({ start: { x, y: 0 }, end: { x, y: PH }, ...cut });
+          for (const y of ys) page.drawLine({ start: { x: 0, y }, end: { x: PW, y }, ...cut });
+        }
+
+        if (!roomy) continue;
+        const text = (s, x, y, rotate = 0) =>
+          page.drawText(s, { x, y, size: fs, font, color: black, rotate: degrees(rotate) });
+        const half = s => font.widthOfTextAtSize(s, fs) / 2;
+        const mid = (m - fs * 0.7) / 2;   // baseline inset that centers text in the margin
+        text(`pg ${pageNo(r, c)}`, m, mid);
+        if (o.labels) {
+          if (right) { const s = `join to pg ${pageNo(r, c + 1)}`; text(s, PW - mid - fs * 0.7, PH / 2 + half(s), -90); }
+          if (left) { const s = `join to pg ${pageNo(r, c - 1)}`; text(s, mid + fs * 0.7, PH / 2 - half(s), 90); }
+          if (up) { const s = `join to pg ${pageNo(r - 1, c)}`; text(s, PW / 2 - half(s), PH - m + mid); }
+          if (down) { const s = `join to pg ${pageNo(r + 1, c)}`; text(s, PW / 2 - half(s), mid); }
+        }
+        if (o.scale) {
+          const len = o.unit === 'in' ? 72 : 20 * UNIT.mm;
+          const label = o.unit === 'in' ? '1 in' : '20 mm';
+          const x1 = PW - m, x0 = x1 - len, y = m / 2, tick = Math.min(fs * 0.6, m / 2 - 1);
+          page.drawLine({ start: { x: x0, y }, end: { x: x1, y }, thickness: 0.75, color: black });
+          for (const x of [x0, x1]) page.drawLine({ start: { x, y: y - tick }, end: { x, y: y + tick }, thickness: 0.75, color: black });
+          text(label, x0 - fs * 0.5 - half(label) * 2, mid);
+        }
+      }
+    return out.save();
+  }
+
+  // ---- page map (the placing panel) ----
+
+  function el(name, attrs, parent) {
+    const e = document.createElementNS(SVGNS, name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    parent?.append(e);
+    return e;
+  }
+
+  function drawMap(o, L) {
+    map.replaceChildren();
+    if (!L) return;
+    const W = L.cols * L.step[0] + L.ov, H = L.rows * L.step[1] + L.ov;
+    const pad = Math.max(L.cw, L.ch) * 0.04;
+    map.setAttribute('viewBox', `${-pad} ${-pad} ${W + 2 * pad} ${H + 2 * pad}`);
+    if (img) {
+      const c = cropPx();
+      const view = el('svg', { x: L.off[0], y: L.off[1], width: o.width, height: o.height,
+        viewBox: `${c.x} ${c.y} ${c.w} ${c.h}`, preserveAspectRatio: 'none', class: 'pt-picture' }, map);
+      el('image', { href: img.url, width: img.w, height: img.h }, view);
+    } else {
+      el('rect', { x: L.off[0], y: L.off[1], width: o.width, height: o.height, class: 'pt-picture-blank' }, map);
+    }
+    const size = Math.min(L.cw, L.ch) * 0.18;
+    for (let r = 0; r < L.rows; r++)
+      for (let c = 0; c < L.cols; c++) {
+        const x = c * L.step[0], y = r * L.step[1];
+        el('rect', { x, y, width: L.cw, height: L.ch, class: 'pt-cell' }, map);
+        const t = el('text', { x: x + L.cw / 2, y: y + L.ch / 2, 'font-size': size, class: 'pt-cell-label' }, map);
+        t.textContent = r * L.cols + c + 1;
+      }
+    const n = L.rows * L.cols;
+    const fmt = v => `${+(v / o.u).toFixed(o.unit === 'in' ? 2 : 0)} ${o.unit}`;
+    mapCaption.textContent = `${n} page${n === 1 ? '' : 's'}, ${L.cols} across × ${L.rows} down, ` +
+      `${L.landscape ? 'landscape' : 'portrait'} ${PAPER[o.paper]} ` +
+      `(${o.join === 'overlap' ? `overlapping by ${fmt(L.ov)}` : 'trimmed and butted'}). ` +
+      'Drag the picture, or focus this panel and use the arrow keys, to move it on the pages.';
+  }
+
+  map.addEventListener('pointerdown', e => {
+    const L = layout(options());
+    if (!L) return;
+    e.preventDefault();
+    map.setPointerCapture(e.pointerId);
+    const scale = map.viewBox.baseVal.width / map.getBoundingClientRect().width;
+    const start = [...L.off], sx = e.clientX, sy = e.clientY;
+    map.onpointermove = ev => {
+      offset = [start[0] + (ev.clientX - sx) * scale, start[1] + (ev.clientY - sy) * scale];
+      const o = options();
+      drawMap(o, layout(o));
+    };
+    map.onpointerup = map.onpointercancel = () => { map.onpointermove = null; settle(); };
+  });
+
+  map.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    const o = options();
+    const L = layout(o);
+    if (!d || !L) return;
+    e.preventDefault();
+    const step = (o.unit === 'in' ? 0.125 : 2) * o.u * (e.shiftKey ? 4 : 1);
+    offset = [L.off[0] + d[0] * step, L.off[1] + d[1] * step];
+    update();
+  });
+
+  app.querySelector('.pt-actions').addEventListener('click', e => {
+    const place = e.target.closest('[data-place]')?.dataset.place;
+    if (!place) return;
+    offset = place === 'corner' ? [0, 0] : null;
+    update();
+  });
+
+  // Keep a dragged place as the grid it ended on, so it doesn't jump when the grid is redrawn
+  function settle() {
+    const L = layout(options());
+    if (L && offset) offset = [...L.off];
+    update();
+  }
+
+  // ---- crop ----
+
+  function fixedRatio() {
+    const v = form.elements.ratio.value;
+    if (v === 'free' || !img) return null;
+    const r = v === 'image' ? img.w / img.h : v.split(':').reduce((a, b) => a / b);
+    return r * img.h / img.w;   // as a ratio of image fractions
+  }
+
+  function setCrop(c) {
+    crop = c;
+    Object.assign(cropBox.style, {
+      left: c.x * 100 + '%', top: c.y * 100 + '%', width: c.w * 100 + '%', height: c.h * 100 + '%'
+    });
+  }
+
+  // The largest box of the chosen shape, centered where the crop is now
+  function applyRatio() {
+    const k = fixedRatio();
+    if (!k) return;
+    let w = 1, h = 1 / k;
+    if (h > 1) { h = 1; w = k; }
+    const cx = crop.x + crop.w / 2, cy = crop.y + crop.h / 2;
+    setCrop({ x: clamp(cx - w / 2, 0, 1 - w), y: clamp(cy - h / 2, 0, 1 - h), w, h });
+  }
+
+  cropBox.addEventListener('pointerdown', e => {
+    if (!img) return;
+    e.preventDefault();
+    cropBox.setPointerCapture(e.pointerId);
+    const box = cropImg.getBoundingClientRect();
+    const at = ev => [(ev.clientX - box.left) / box.width, (ev.clientY - box.top) / box.height];
+    const [sx, sy] = at(e), start = { ...crop };
+    const corner = e.target.dataset.corner;
+    const k = fixedRatio();
+    const MIN = 0.02;
+    cropBox.onpointermove = ev => {
+      const [x, y] = at(ev);
+      if (!corner) {
+        setCrop({ ...start, x: clamp(start.x + x - sx, 0, 1 - start.w), y: clamp(start.y + y - sy, 0, 1 - start.h) });
+        return;
+      }
+      const west = corner.includes('w'), north = corner.includes('n');
+      const ax = west ? start.x + start.w : start.x, ay = north ? start.y + start.h : start.y;   // fixed corner
+      const maxW = west ? ax : 1 - ax, maxH = north ? ay : 1 - ay;
+      let w = clamp(Math.abs(x - ax), MIN, maxW), h = clamp(Math.abs(y - ay), MIN, maxH);
+      if (k) {
+        if (w / h > k) h = w / k; else w = h * k;
+        const s = Math.min(1, maxW / w, maxH / h);
+        w *= s; h *= s;
+      }
+      setCrop({ x: west ? ax - w : ax, y: north ? ay - h : ay, w, h });
+    };
+    cropBox.onpointerup = cropBox.onpointercancel = () => { cropBox.onpointermove = null; cropChanged(); };
+  });
+
+  cropBox.addEventListener('keydown', e => {
+    const s = e.shiftKey ? 0.05 : 0.01;
+    const move = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
+    const zoom = { '+': 1.05, '=': 1.05, '-': 1 / 1.05 }[e.key];
+    if (!img || (!move && !zoom)) return;
+    e.preventDefault();
+    let { x, y, w, h } = crop;
+    if (zoom) {
+      const f = Math.min(zoom, 1 / w, 1 / h);
+      const cx = x + w / 2, cy = y + h / 2;
+      w *= f; h *= f;
+      x = cx - w / 2; y = cy - h / 2;
+    } else {
+      x += move[0]; y += move[1];
+    }
+    setCrop({ x: clamp(x, 0, 1 - w), y: clamp(y, 0, 1 - h), w, h });
+    cropChanged();
+  });
+
+  // ---- size, DPI, status ----
+
+  // Keep width and height in the crop's shape; `from` is the one the user typed in
+  function syncSize(from = 'width') {
+    if (!img) return;
+    const c = cropPx();
+    const ratio = c.w / c.h;
+    const f = form.elements;
+    const digits = f.unit.value === 'in' ? 2 : 0;
+    if (from === 'height') f.width.value = +(Number(f.height.value) * ratio).toFixed(digits);
+    else f.height.value = +(Number(f.width.value) / ratio).toFixed(digits);
+  }
+
+  function showDpi(o) {
+    if (!img || !o.width) { dpiOut.value = ''; return; }
+    const dpi = Math.round(cropPx().w / (o.width / 72));
+    const [level, note] = dpi >= 300 ? ['good', 'sharp up close']
+      : dpi >= 150 ? ['ok', 'fine from a step back'] : ['low', 'will look soft up close'];
+    dpiOut.dataset.level = level;
+    dpiOut.value = `Prints at ${dpi} DPI: ${note}.`;
+  }
+
+  function update() {
+    const o = options();
+    const L = layout(o);
+    help.textContent = HELP[o.join];
+    app.querySelectorAll('[data-overlap]').forEach(e => { e.hidden = o.join !== 'overlap'; });
+    showDpi(o);
+    drawMap(o, L);
+    if (!L) mapCaption.textContent = 'The margins leave no room on the page.';
+    scheduleBuild();
+  }
+
+  function cropChanged() {
+    syncSize();
+    offset = null;
+    update();
+  }
+
+  function scheduleBuild() {
+    clearTimeout(buildTimer);
+    buildTimer = setTimeout(rebuild, 350);
+  }
+
+  async function rebuild() {
+    const o = options();
+    const L = layout(o);
+    if (!img || !L) {
+      buildToken++;
+      downloadButton.disabled = true;
+      preview.hidden = true;
+      return;
+    }
+    const token = ++buildToken;
+    status.value = 'Building…';
+    try {
+      const bytes = await buildPdf(o, L);
+      if (token !== buildToken) return;   // a newer build started while this one ran
+      if (outputURL) URL.revokeObjectURL(outputURL);
+      outputURL = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      preview.src = outputURL;
+      preview.hidden = false;
+      downloadButton.disabled = false;
+      const c = cropPx();
+      status.value = `${baseName}: ${c.w} × ${c.h} px cropped from ${img.w} × ${img.h}.`;
+    } catch (err) {
+      console.error(err);
+      if (token === buildToken) status.value = 'Build failed: ' + err.message;
+    }
+  }
+
+  // ---- loading ----
+
+  async function loadImage(file) {
+    if (!file || !file.type.startsWith('image/')) { status.value = 'That isn\'t an image.'; return; }
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+    } catch {
+      status.value = 'Couldn\'t read that image.';
+      return;
+    }
+    if (img) { URL.revokeObjectURL(img.url); img.bitmap.close(); }
+    img = { bitmap, w: bitmap.width, h: bitmap.height, type: file.type, url: URL.createObjectURL(file) };
+    baseName = (file.name || 'pasted image').replace(/\.[^.]+$/, '');
+    cropCache = null;
+    cropImg.src = img.url;
+    stage.hidden = false;
+    app.querySelectorAll('[data-dpi]').forEach(b => { b.disabled = false; });
+    app.querySelectorAll('[data-needs-image]').forEach(e => { e.hidden = false; });
+    setCrop({ x: 0, y: 0, w: 1, h: 1 });
+    applyRatio();
+    cropChanged();
+  }
+
+  fileInput.addEventListener('change', () => { loadImage(fileInput.files[0]); fileInput.value = ''; });
+  app.addEventListener('dragover', e => { e.preventDefault(); app.classList.add('drag-over'); });
+  app.addEventListener('dragleave', () => app.classList.remove('drag-over'));
+  app.addEventListener('drop', e => {
+    e.preventDefault();
+    app.classList.remove('drag-over');
+    loadImage(e.dataTransfer.files[0]);
+  });
+  document.addEventListener('paste', e => {
+    const file = [...e.clipboardData.files].find(f => f.type.startsWith('image/'));
+    if (file) loadImage(file);
+  });
+
+  form.addEventListener('input', e => {
+    const name = e.target.name;
+    if (name === 'width' || name === 'height') syncSize(name);
+    if (['width', 'height', 'paper', 'orient', 'margin', 'join', 'overlap'].includes(name)) offset = null;
+    if (name === 'ratio') { applyRatio(); cropChanged(); return; }
+    update();
+  });
+
+  // Switching units converts every length so nothing changes size
+  let lastUnit = form.elements.unit.value;
+  form.elements.unit.addEventListener('change', () => {
+    const f = form.elements, unit = f.unit.value, k = UNIT[lastUnit] / UNIT[unit];
+    const digits = unit === 'in' ? 2 : 0;
+    for (const n of ['width', 'height', 'margin', 'overlap']) f[n].value = +(Number(f[n].value) * k).toFixed(digits);
+    lastUnit = unit;
+    update();
+  });
+  form.addEventListener('submit', e => e.preventDefault());
+
+  // Target DPI: the finished width that prints the crop's pixels at that density
+  app.querySelector('.pt-dpi-targets').addEventListener('click', e => {
+    const dpi = Number(e.target.closest('[data-dpi]')?.dataset.dpi);
+    if (!dpi || !img) return;
+    const f = form.elements;
+    f.width.value = +(cropPx().w / dpi * 72 / UNIT[f.unit.value]).toFixed(f.unit.value === 'in' ? 2 : 0);
+    syncSize('width');
+    offset = null;
+    update();
+  });
+
+  downloadButton.addEventListener('click', () => {
+    if (!outputURL) return;
+    const a = document.createElement('a');
+    a.href = outputURL;
+    a.download = `${baseName} poster.pdf`;
+    a.click();
+  });
+
+  update();
+</script>
