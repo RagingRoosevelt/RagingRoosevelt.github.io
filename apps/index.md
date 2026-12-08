@@ -24,6 +24,9 @@ tried to make something useful for each one so I figured I'd post them.
 - [Thumbnail maker](./thumbnailer.html)
 - [Zine assembler](./zine_assembler.html)
 
+### Color tools
+- [Edith Miller Color Harmony Selector](./miller_color_harmony.html)
+
 ### Toy tools (hand coded)
 - [Parametric OkLCH Color Theme Demo](./parametric_oklch_theme_demo.html)
 - [Full-Page Color Comparison Tool](./color_compare.html)
