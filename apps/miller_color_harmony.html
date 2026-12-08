@@ -1,0 +1,816 @@
+---
+layout: main
+title: Edith Miller Color Harmony Selector
+section: Applications
+last_modified_at: 2026-12-08
+extra_css: extra_css/apps/miller_color_harmony.css
+---
+
+<article class="miller">
+<h1>{{ page.title }}</h1>
+<p class="intro">Pick a base hue and a harmony on Edith Jean Blanc Miller's 11-hue wheel, then lay out the hue planes for one of her two devices and slide the mask over them to select a palette. Click any chip to copy its hex code.</p>
+
+<div class="miller-grid">
+  <section aria-labelledby="wheel-heading">
+    <h2 id="wheel-heading">1 · Base hue</h2>
+    <form id="controls">
+      <fieldset>
+        <legend class="visually-hidden">Base hue</legend>
+        <div class="ring" id="ring">
+          <svg class="disc" viewBox="-50 -50 100 100" aria-hidden="true">
+            <circle class="disc-face" r="29"/>
+            <g class="rotor" id="rotor">
+              <path class="pointer" d="M0 -28 l-2.5 4 h5 z"/>
+              <polygon class="shape" id="shape"/>
+              <g id="marks"></g>
+            </g>
+          </svg>
+        </div>
+      </fieldset>
+    </form>
+  </section>
+
+  <section aria-labelledby="harmony-heading">
+    <h2 id="harmony-heading">2 · Harmony</h2>
+    <fieldset class="choices two-col" id="harmonies">
+      <legend class="visually-hidden">Harmony type</legend>
+    </fieldset>
+    <p class="summary" id="summary" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="version-heading">
+    <h2 id="version-heading">3 · Version</h2>
+    <fieldset class="choices">
+      <legend class="visually-hidden">Device version</legend>
+      <label>
+        <input type="radio" name="version" id="version-1954" value="old" form="controls">
+        <span>Color Harmony Selection System</span>
+        <small>US 2,665,503, filed 1951. Two 15-chip triangle boards with long edges or points together, a neutral strip over the seam, and a mask with shaped windows.</small>
+      </label>
+      <label>
+        <input type="radio" name="version" id="version-ncc" value="ncc" form="controls" checked>
+        <span>New Color Culler</span>
+        <small>US 2,938,281, filed 1954. Six triangular planes of 10 chips around a grey hexagon, with a 14-window hexagonal mask.</small>
+      </label>
+    </fieldset>
+  </section>
+
+  <section class="tool" id="tool-ncc" aria-labelledby="ncc-heading">
+    <h2 id="ncc-heading">New Color Culler layout</h2>
+    <div class="toolbar">
+      <div class="group" role="group" aria-labelledby="ncc-planes-label">
+        <span class="group-label" id="ncc-planes-label">Colors</span>
+        <ol class="pieces" id="ncc-slots"></ol>
+      </div>
+      <label class="toggle"><input type="checkbox" data-grey="ncc" checked> Grey hexagon</label>
+      <div class="group" role="group" aria-labelledby="ncc-mask-label">
+        <span class="group-label" id="ncc-mask-label">Mask</span>
+        <button type="button" class="btn" data-act="mrot" aria-label="Rotate mask 60 degrees">⟳ 60°</button>
+        <button type="button" class="btn" data-act="mflip" aria-label="Flip mask">⇋</button>
+        <button type="button" class="btn" data-act="mreset">Reset</button>
+        <label class="toggle"><input type="checkbox" data-translucent checked> See-through</label>
+      </div>
+    </div>
+    <figure class="workspace">
+      <svg id="ncc-svg" viewBox="-68 -72 136 144" role="img" aria-labelledby="ncc-caption"></svg>
+      <figcaption id="ncc-caption">Drag the mask, or focus it and use the arrow keys. Drag a plane's round handle to move it to another slot. Each plane is a triangle with rows of 4, 3, 2 and 1 chips: pure hue, tint and shade at the corners, tones between.</figcaption>
+    </figure>
+    <output class="selected" id="ncc-selected" for="ncc-svg" aria-live="polite"></output>
+  </section>
+
+  <section class="tool" id="tool-1954" aria-labelledby="old-heading">
+    <h2 id="old-heading">Color Harmony Selection System layout</h2>
+    <div class="toolbar">
+      <div class="group" role="group" aria-labelledby="old-boards-label">
+        <span class="group-label" id="old-boards-label">Colors</span>
+        <ol class="pieces" id="old-slots"></ol>
+      </div>
+      <fieldset class="segmented">
+        <legend class="visually-hidden">Arrangement</legend>
+        <label title="Long edges together under the strip"><input type="radio" name="arrange" value="out" checked>Points apart</label>
+        <label title="Pure hues meet under the strip"><input type="radio" name="arrange" value="in">Points together</label>
+      </fieldset>
+      <label class="toggle"><input type="checkbox" data-grey="old" checked> Grey strip</label>
+      <div class="group" role="group" aria-labelledby="old-mask-label">
+        <span class="group-label" id="old-mask-label">Mask</span>
+        <button type="button" class="btn" data-act="mrot" aria-label="Rotate mask 90 degrees">⟳ 90°</button>
+        <button type="button" class="btn" data-act="mflip" aria-label="Flip mask">⇋</button>
+        <button type="button" class="btn" data-act="mreset">Reset</button>
+        <label class="toggle"><input type="checkbox" data-translucent checked> See-through</label>
+      </div>
+    </div>
+    <figure class="workspace">
+      <svg id="old-svg" viewBox="-20 -62 100 124" role="img" aria-labelledby="old-caption"></svg>
+      <figcaption id="old-caption">Drag the mask, or focus it and use the arrow keys. Drag a board's round handle across the strip to swap sides. Each board is a right-angle triangle of 15 hexagonal chips on a diagonal grid: the long edge runs from tint to shade and the right-angle point is the pure hue. The neutral strip, white to black, lies over the seam.</figcaption>
+    </figure>
+    <output class="selected" id="old-selected" for="old-svg" aria-live="polite"></output>
+  </section>
+</div>
+
+<aside class="credits">
+  <p>Inspired by Color Nerd's <a href="https://www.youtube.com/watch?v=g5ZqWKZqNtI">"The Forgotten 1950s Color Harmony System"</a> video.</p>
+  <p>Systems by Edith Jean Blanc Miller (1902–1972): US patents 2,665,503 (1954) and 2,938,281 (1960), both assigned to Desarco Corporation, Chicago.</p>
+  <p>Hue-plane colors, the grey hexagon, and the matrix and mask geometry are adapted from <cite>The New Color Culler</cite>, reconstructed by Peter T. Donahue, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Its colors are best guesses, not measured originals. This page is an adaptation and is shared under the same license.</p>
+  <p>Interpretations on this page: the 15-chip colors for the earlier system are interpolated from the 10-chip planes; that system's mask window positions and the split-complement and tetrad spacings on the wheel are guesses; the wheel's 4–7 step circle schemes are left out.</p>
+</aside>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<noscript><p>This page needs JavaScript to draw the wheel and layouts.</p></noscript>
+</article>
+
+<script>
+// Each plane: grid[t][s] = chip with t tint steps and s shade steps (pure = 3 - t - s).
+// Extracted from Donahue's reconstruction PDF (CC BY-NC-SA 4.0).
+const HUES = [
+  { code: 'R',  name: 'Red',           grid: [['#ed0e6a','#b1044d','#7c0035','#4b071e'],['#f0587f','#b04c64','#7d4954'],['#f4899e','#b47e86'],['#f9bec6']] },
+  { code: 'RO', name: 'Red-orange',    grid: [['#f36f21','#b6511d','#7f3511','#4f2110'],['#f48056','#b4664e','#80534a'],['#f79b85','#b7877e'],['#fbc9be']] },
+  { code: 'YO', name: 'Yellow-orange', grid: [['#faa61a','#b97b15','#82540c','#52330c'],['#faad54','#b9834f','#836249'],['#fcbe84','#b9987e'],['#fdd8bb']] },
+  { code: 'Y',  name: 'Yellow',        grid: [['#fff200','#c1b400','#867e01','#565210'],['#fff349','#bfb446','#86814b'],['#fff685','#beb77e'],['#fffabe']] },
+  { code: 'YG', name: 'Yellow-green',  grid: [['#72bf44','#528d31','#376220','#213c18'],['#81c568','#659459','#546c50'],['#99d092','#88a083'],['#c3e2c3']] },
+  { code: 'G',  name: 'Green',         grid: [['#00b26b','#00834e','#005c36','#0c3823'],['#47ba83','#448b68','#456957'],['#7ec9a1','#7a9c8a'],['#b8dfca']] },
+  { code: 'BG', name: 'Blue-green',    grid: [['#00b19d','#008274','#005c52','#003933'],['#27baa7','#378b7f','#3f6964'],['#6ec8ba','#769b96'],['#b1ded6']] },
+  { code: 'T',  name: 'Turquoise',     grid: [['#00aec5','#008093','#005b68','#00373f'],['#00b7ca','#0d8897','#396771'],['#58c6d3','#6c99a3'],['#a6dde4']] },
+  { code: 'B',  name: 'Blue',          grid: [['#17479e','#162f72','#0c2051','#121531'],['#576cb3','#4b5279','#4e4f63'],['#8f94c9','#7f8093'],['#c7c8e4']] },
+  { code: 'P',  name: 'Purple',        grid: [['#522e91','#3b1e6c','#26154b','#1d102c'],['#7464ac','#584e74','#534c60'],['#9991c6','#837d8f'],['#ccc7e4']] },
+  { code: 'RP', name: 'Red-purple',    grid: [['#92278f','#6c1468','#4a0b48','#2d0d2d'],['#9d5da5','#784d75','#634b5f'],['#bc90c1','#937d8f'],['#d8c2de']] },
+];
+const N = HUES.length;
+const STEP = 360 / N;
+
+// Same six greys in both systems: the culler's hexagon ring and the earlier neutral strip.
+const GREYS = ['#eeeeee', '#c1c1c1', '#959595', '#6c6c6c', '#454545', '#222222'];
+const GREY_NAMES = ['White', 'Light grey', 'Slightly darker grey', 'Moderate grey', 'Dark grey', 'Black'];
+
+const HARMONIES = [
+  { id: 'near5',  name: 'Near complement\u00a0A', offsets: [0, 5] },
+  { id: 'near6',  name: 'Near complement\u00a0B', offsets: [0, 6] },
+  { id: 'analog', name: 'Analogous', offsets: [0, 1, 2] },
+  { id: 'triad',  name: 'Triad', offsets: [0, 4, 8] },
+  { id: 'split',  name: 'Split complement', offsets: [0, 5, 6] },
+  { id: 'tetrad', name: 'Tetrad', offsets: [0, 3, 6, 8] },
+];
+
+/* ---------- color helpers ---------- */
+const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbToHex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+// Barycentric interpolation inside a plane grid, at fractional tint/shade steps (t + s <= 3).
+// shortcut: plain sRGB blend, fine between neighbouring chips; switch to OKLab if gaps look muddy.
+function sampleGrid(grid, t, s) {
+  const i = Math.floor(t + 1e-9), j = Math.floor(s + 1e-9);
+  const ft = t - i, fs = s - j;
+  const parts = ft + fs <= 1 + 1e-9
+    ? [[i, j, 1 - ft - fs], [i + 1, j, ft], [i, j + 1, fs]]
+    : [[i + 1, j + 1, ft + fs - 1], [i + 1, j, 1 - fs], [i, j + 1, 1 - ft]];
+  const out = [0, 0, 0];
+  for (const [a, b, w] of parts) {
+    if (w < 1e-9) continue;
+    hexToRgb(grid[a][b]).forEach((v, k) => out[k] += v * w);
+  }
+  return rgbToHex(out);
+}
+
+const chipLabel = (hue, t, s) => {
+  if (!t && !s) return `${hue.name}, pure`;
+  return [hue.name, t && `${t} tint`, s && `${s} shade`].filter(Boolean).join(', ');
+};
+
+/* ---------- shared state ---------- */
+const $ = id => document.getElementById(id);
+const form = $('controls');
+const MASK_HOME = { ncc: [0, 0], old: [8, 0] }; // old: sheet's middle (pos + PIVOT) over the strip
+const state = {
+  ncc: { slots: [], grey: true, mask: { pos: MASK_HOME.ncc, rot: 0, flip: false } },
+  old: { boards: [], picked: [], arrange: 'out', grey: true, mask: { pos: MASK_HOME.old, rot: 0, flip: false } },
+};
+
+/* ---------- wheel + harmony ---------- */
+HUES.forEach((h, i) => {
+  $('ring').insertAdjacentHTML('beforeend', `
+    <label class="hue" style="--i:${i};--swatch:${h.grid[0][0]}">
+      <input type="radio" name="base" value="${i}" ${i === 0 ? 'checked' : ''} aria-label="${h.name}">
+      <span class="hex" aria-hidden="true">${h.code}</span>
+    </label>`);
+});
+HARMONIES.forEach((h, i) => {
+  $('harmonies').insertAdjacentHTML('beforeend', `
+    <label>
+      <input type="radio" name="harmony" value="${h.id}" form="controls" ${i === 3 ? 'checked' : ''}>
+      <span>${h.name}</span>
+    </label>`);
+});
+
+const wheelPoint = (step, r) => {
+  const a = (step * STEP - 90) * Math.PI / 180;
+  return [Math.cos(a) * r, Math.sin(a) * r];
+};
+let turn = 0; // cumulative rotor angle so the disc takes the short way round
+
+function harmonyMembers() {
+  const base = Number(form.elements.base.value);
+  const harmony = HARMONIES.find(h => h.id === form.elements.harmony.value);
+  return { base, harmony, members: harmony.offsets.map(o => (base + o) % N) };
+}
+
+function renderWheel() {
+  const { base, harmony, members } = harmonyMembers();
+  $('ring').querySelectorAll('.hue').forEach((el, i) => el.toggleAttribute('data-member', members.includes(i)));
+  turn += ((base * STEP - turn) % 360 + 540) % 360 - 180;
+  $('rotor').style.rotate = `${turn}deg`;
+  $('shape').setAttribute('points', harmony.offsets.map(o => wheelPoint(o, 24).join(',')).join(' '));
+  $('marks').innerHTML = harmony.offsets.map(o => {
+    const [x, y] = wheelPoint(o, 24);
+    return `<circle class="mark" cx="${x}" cy="${y}" r="1.8"/>`;
+  }).join('');
+  $('summary').textContent = `${harmony.name}: ${members.map(i => HUES[i].name).join(' · ')}`;
+}
+
+/* ---------- color controls (rebuilt when the harmony changes, synced on render) ---------- */
+const SLOT_NAMES = ['Top right', 'Right', 'Bottom right', 'Bottom left', 'Left', 'Top left'];
+const pieces = key => key === 'ncc' ? state.ncc.slots : state.old.boards;
+const pieceOf = (key, hue) => pieces(key).find(p => p.hue === hue);
+const EMPTY = () => ({ hue: -1, rot: 0, flip: false });
+
+// One entry per harmony color: a dot that doubles as a checkbox, plus rotate/flip for that color's piece.
+function buildColorControls() {
+  const { members } = harmonyMembers();
+  for (const key of ['ncc', 'old']) {
+    $(`${key}-slots`).innerHTML = members.map(h => `
+      <li>
+        <label class="pick" title="${HUES[h].name}">
+          <input type="checkbox" data-pick="${key}" value="${h}" aria-label="Use ${HUES[h].name}">
+          <span class="swatch" style="--swatch:${HUES[h].grid[0][0]}"></span>
+        </label>
+        ${key === 'ncc' ? `<button type="button" class="btn" data-act="prot" data-piece="ncc" data-hue="${h}" aria-label="Rotate ${HUES[h].name} plane 120 degrees">⟳</button>` : ''}
+        <button type="button" class="btn" data-act="pflip" data-piece="${key}" data-hue="${h}" aria-pressed="false"
+          aria-label="${key === 'ncc' ? `Flip ${HUES[h].name} plane` : `Swap tint and shade ends of ${HUES[h].name} board`}">${key === 'ncc' ? '⇋' : '⇅'}</button>
+      </li>`).join('');
+  }
+}
+
+function syncPieceControls(key) {
+  document.querySelectorAll(`[data-pick="${key}"]`).forEach(cb => {
+    const p = pieceOf(key, Number(cb.value));
+    cb.checked = !!p;
+    cb.closest('li').querySelectorAll('[data-act]').forEach(b => { b.disabled = !p; });
+    cb.closest('li').querySelector('[data-act="pflip"]').setAttribute('aria-pressed', !!p?.flip);
+  });
+}
+
+// Culler: a checked color takes the first empty slot. First system: two boards, and a third pick
+// replaces the least recently picked color on its board.
+function togglePick(key, hue, on) {
+  const list = pieces(key);
+  if (!on) {
+    const i = list.findIndex(p => p.hue === hue);
+    if (i >= 0) list[i] = EMPTY();
+    if (key === 'old') state.old.picked = state.old.picked.filter(h => h !== hue);
+    return;
+  }
+  let i = list.findIndex(p => p.hue < 0);
+  if (key === 'old') {
+    if (i < 0) { const oldest = state.old.picked.shift(); i = list.findIndex(p => p.hue === oldest); }
+    state.old.picked.push(hue);
+  }
+  if (i >= 0) list[i] = { ...EMPTY(), hue };
+}
+
+function resetLayouts() {
+  const { members } = harmonyMembers();
+  state.ncc.slots = Array.from({ length: 6 }, (_, k) => ({ ...EMPTY(), hue: members[k] ?? -1 }));
+  state.old.boards = [{ ...EMPTY(), hue: members[0] }, { ...EMPTY(), hue: members[1] }];
+  state.old.picked = [members[0], members[1]]; // least recent first
+  buildColorControls();
+}
+
+/* ---------- SVG helpers ---------- */
+const f1 = n => +n.toFixed(2);
+const pts = list => list.map(([x, y]) => `${f1(x)},${f1(y)}`).join(' ');
+const hexagon = (cx, cy, r) => pts(Array.from({ length: 6 }, (_, i) => {
+  const a = (-90 + 60 * i) * Math.PI / 180; // pointy-top
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}));
+
+// OKLab lightness (0–1) and hue angle (degrees, 0 for neutrals) of a hex color.
+function lightHue(hex) {
+  const [r, g, b] = hexToRgb(hex).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+  const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b);
+  const m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b);
+  const s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+  const L = .2104542553 * l + .793617785 * m - .0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s;
+  const B = .0259040371 * l + .7827717662 * m - .808675766 * s;
+  const neutral = Math.hypot(A, B) < .02;
+  return { L, hue: neutral ? -1 : (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
+}
+// Light to dark in ten value bands; within a band greys first, then hue from red round the wheel.
+const RED_HUE = lightHue(HUES[0].grid[0][0]).hue;
+function byValueThenHue(a, b) {
+  const x = lightHue(a.hex), y = lightHue(b.hex);
+  const band = v => Math.min(9, Math.floor((1 - v.L) * 10));
+  const turn = v => v.hue < 0 ? -1 : (v.hue - RED_HUE + 360) % 360;
+  return band(x) - band(y) || turn(x) - turn(y);
+}
+
+// Closed SVG path from a points string or a point list. Mask sheets are one evenodd path, so their
+// windows are real holes: clicks pass through to the chips below.
+const closedPath = p => `M${(typeof p === 'string' ? p : pts(p)).replace(/ /g, ' L')}Z`;
+
+function selectedList(el, picks, hint) {
+  picks = [...picks].sort(byValueThenHue);
+  el.innerHTML = picks.length
+    ? `<h3>Selected colors (${picks.length})</h3><ol>${picks.map(p => `
+        <li><button type="button" class="tile" style="--swatch:${p.hex}" data-copy="${p.hex}" aria-label="Copy ${p.hex} (${p.label})"></button><span>${p.label}</span><code>${p.hex}</code></li>`).join('')}</ol>`
+    : `<h3>Selected colors</h3><p>${hint}</p>`;
+}
+
+/* =====================================================================
+   New Color Culler: everything sits on one triangular lattice.
+   Axial coords (q, r): x = q·W, y = (r + q/2)·S, chips pointy-top.
+   ===================================================================== */
+const S = 10, W = S * Math.sqrt(3) / 2;
+const axXY = ([q, r]) => [q * W, (r + q / 2) * S];
+const axAdd = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const axScale = (a, k) => [a[0] * k, a[1] * k];
+const rot60 = ([q, r]) => [-r, q + r];     // 60° clockwise on screen
+const flipAx = ([q, r]) => [-q, r + q];    // mirror x → -x
+const key = ([q, r]) => `${q},${r}`;
+// Six unit directions, clockwise from straight up. Grey ring chips sit on these.
+const E = [[0, -1], [1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0]];
+
+// Mask from the reconstruction's cut-out sheet: 14 window positions relative to a reference window.
+const NCC_WINDOWS = [[3, -1], [3, 1], [3, -3], [1, 2], [1, -2], [0, 0], [0, 4], [-1, 5], [-2, 0], [-3, 2], [-3, 4], [-2, -2], [-1, 2], [0, -4]];
+const NCC_TWIN = [[0, 4], [-1, 5]]; // the joined pair (one shade step of contrast)
+// Its exact outline from the mask sheet, in PDF points, relative to the reference window at (306.15, 410.3).
+const NCC_TWIN_OUTLINE = [[328.1, 626.7], [306, 639.5], [292.3, 631.6], [283.8, 636.4], [283.8, 652.3], [261.7, 665.1], [239.6, 652.3],
+  [239.6, 626.7], [261.7, 614], [277.5, 623.1], [283.9, 619.5], [283.9, 601.2], [306, 588.4], [328.1, 601.2]]
+  .map(([x, y]) => [(x - 306.15) / 51.1 * S, (y - 410.3) / 51.1 * S]);
+const NCC_OUTLINE = [[0, -7.04], [4.77, -4.27], [4.77, 3.74], [0, 6.48], [-4.77, 3.74], [-4.77, -4.27]].map(([x, y]) => [x * S, y * S]);
+
+function nccTransform(m, w) {
+  let v = m.flip ? flipAx(w) : w;
+  for (let i = 0; i < m.rot; i++) v = rot60(v);
+  return axAdd(m.pos, v);
+}
+
+// Sector k holds cells a·E[k] + b·E[k+1] with a, b >= 1 and a + b <= 5: a 4-3-2-1 triangle, apex toward center.
+function sectorCells(k) {
+  const cells = [];
+  for (let a = 1; a <= 4; a++) for (let b = 1; a + b <= 5; b++) {
+    cells.push({ ax: axAdd(axScale(E[k], a), axScale(E[(k + 1) % 6], b)), w: [5 - a - b, a - 1, b - 1] });
+  }
+  return cells; // w = steps toward [apex, outer corner on E[k], outer corner on E[k+1]]
+}
+
+// Which corner (apex, c1, c2) carries pure/tint/shade for a plane's rotation and flip.
+function cornerRoles(rot, flip) {
+  const roles = ['P', 'T', 'S'].map((_, i, r) => r[(i + rot) % 3]);
+  if (flip) [roles[1], roles[2]] = [roles[2], roles[1]];
+  return roles;
+}
+
+function slotOutline(k) {
+  const cells = sectorCells(k);
+  const cpts = [0, 1, 2].map(c => axXY(cells.find(x => x.w[c] === 3).ax));
+  const g = cpts.reduce((a, p) => [a[0] + p[0] / 3, a[1] + p[1] / 3], [0, 0]);
+  return cpts.map(([x, y]) => {
+    const d = Math.hypot(x - g[0], y - g[1]);
+    return [x + (x - g[0]) / d * .9 * S, y + (y - g[1]) / d * .9 * S];
+  });
+}
+// Handle sits past the plane's outer edge, on the sector's centre line.
+const slotHandlePos = k => {
+  const a = (-60 + 60 * k) * Math.PI / 180;
+  return [Math.cos(a) * 6 * S, Math.sin(a) * 6 * S];
+};
+// Sector k spans screen angles -90°+60k … -30°+60k (clockwise from straight up).
+const slotAt = (x, y) => Math.floor((((Math.atan2(y, x) * 180 / Math.PI + 90) % 360) + 360) % 360 / 60);
+let slotDrag = null; // { sys, from, x, y, target, ctm } while a plane or board is being dragged
+
+const swap = (list, from, to) => { if (from !== to) [list[from], list[to]] = [list[to], list[from]]; };
+
+// A round grip in the piece's pure hue; follows the pointer while dragged.
+function handleMarkup(sys, k, hue, pos, label) {
+  const dragging = slotDrag?.sys === sys && slotDrag.from === k;
+  const [x, y] = dragging ? [slotDrag.x, slotDrag.y] : pos;
+  return `<g class="handle${dragging ? ' dragging' : ''}" data-handle="${k}" data-sys="${sys}" tabindex="0" role="button"
+    aria-label="${label}" transform="translate(${f1(x)} ${f1(y)})">
+    <circle r="4.2" fill="${HUES[hue].grid[0][0]}"/>
+    <path d="M-.75 -1.6h.01M.75 -1.6h.01M-.75 0h.01M.75 0h.01M-.75 1.6h.01M.75 1.6h.01"/>
+  </g>`;
+}
+
+function renderNCC() {
+  const { slots, grey, mask } = state.ncc;
+  const chips = new Map();
+  let out = `<polygon class="board" points="${hexagon(0, 0, 5.5 * S)}"/>`;
+
+  slots.forEach((slot, k) => {
+    const cells = sectorCells(k);
+    const outline = slotOutline(k);
+    if (slot.hue < 0) return; // unused slots aren't drawn
+    const hue = HUES[slot.hue], roles = cornerRoles(slot.rot, slot.flip);
+    out += `<polygon class="card" points="${pts(outline)}"/>`;
+    for (const c of cells) {
+      const t = c.w[roles.indexOf('T')], s = c.w[roles.indexOf('S')];
+      const hex = hue.grid[t][s];
+      const [x, y] = axXY(c.ax);
+      const label = chipLabel(hue, t, s);
+      chips.set(key(c.ax), { hex, label });
+      out += `<polygon class="chip" points="${hexagon(x, y, .25 * S)}" fill="${hex}"><title>${label}</title></polygon>`;
+    }
+  });
+
+  if (grey) {
+    out += `<polygon class="card" points="${hexagon(0, 0, 1.5 * S)}"/>`;
+    E.forEach((d, i) => {
+      const [x, y] = axXY(d);
+      chips.set(key(d), { hex: GREYS[i], label: GREY_NAMES[i] });
+      out += `<polygon class="chip" points="${hexagon(x, y, .25 * S)}" fill="${GREYS[i]}"><title>${GREY_NAMES[i]}</title></polygon>`;
+    });
+  }
+
+  // Mask: drawn in its own frame, then flipped, rotated and moved as one piece.
+  const target = slotDrag?.sys === 'ncc' ? slotDrag.target : null;
+  const [tx, ty] = axXY(mask.pos);
+  const twin = new Set(NCC_TWIN.map(key));
+  const sheet = closedPath(NCC_OUTLINE)
+    + NCC_WINDOWS.filter(w => !twin.has(key(w))).map(w => closedPath(hexagon(...axXY(w), .5 * S))).join('')
+    + closedPath(NCC_TWIN_OUTLINE);
+  out += `
+    <g class="mask" data-mask="ncc" tabindex="0" role="button" aria-label="Mask: drag or use arrow keys to move"
+       transform="translate(${f1(tx)} ${f1(ty)}) rotate(${mask.rot * 60}) scale(${mask.flip ? -1 : 1} 1)">
+      <path class="mask-sheet" fill-rule="evenodd" d="${sheet}"/>
+      <path class="mask-edge" d="${sheet}"/>
+    </g>`;
+
+  // Drag handles sit outside the board, above the mask, one per filled plane.
+  if (target != null) out += `<polygon class="drop-target" points="${pts(slotOutline(target))}"/>`;
+  slots.forEach((slot, k) => {
+    if (slot.hue < 0) return;
+    out += handleMarkup('ncc', k, slot.hue, slotHandlePos(k),
+      `Move ${HUES[slot.hue].name} plane (${SLOT_NAMES[k]}): drag to another slot, or use left/right arrow keys`);
+  });
+  $('ncc-svg').innerHTML = out;
+
+  const picks = NCC_WINDOWS.map(w => chips.get(key(nccTransform(mask, w)))).filter(Boolean);
+  selectedList($('ncc-selected'), picks, 'No chips under the mask windows. Move the mask over the planes.');
+}
+
+/* =====================================================================
+   Color Harmony Selection System (1954 patent).
+   Chips are squares turned 45° in diagonal slots; the slots hide the side
+   corners, so each shows as a hexagon with 90° top/bottom corners and equal
+   sides. They pack on a diagonal lattice: cells (x, y) with x + y even,
+   neighbours at (±1, ±1). A board is a right-angle triangle of 15 chips in
+   columns of 5-4-3-2-1: column c steps from the long edge (tint at top,
+   shade at bottom) to the right-angle point (pure hue).
+   ===================================================================== */
+const G = 6; // svg units per lattice step
+const STRIP_X = 5; // neutral strip column, over the seam
+const CHIP_R = .85;                              // half-height of a chip, lattice units
+const CHIP_A = CHIP_R / (.5 + Math.SQRT1_2);     // side length (equal sides, 90° top/bottom)
+const CHIP_HW = CHIP_A * Math.SQRT1_2;           // half-width
+function slotHex(x, y) {
+  const R = CHIP_R, h = CHIP_HW;
+  return pts([[x, y - R], [x + h, y - R + h], [x + h, y + R - h], [x, y + R], [x - h, y + R - h], [x - h, y - R + h]].map(([a, b]) => [a * G, b * G]));
+}
+function boardChips() {
+  const chips = [];
+  for (let c = 0; c <= 4; c++) for (let j = 0; j <= 4 - c; j++) chips.push({ c, y: 2 * j - (4 - c), t: 4 - c - j, s: j });
+  return chips;
+}
+// Board n (0 left, 1 right) column c → x. 'out': long edges meet under the strip; 'in': points meet there.
+const boardX = (n, c, arrange) => arrange === 'out'
+  ? (n === 0 ? STRIP_X - 1 - c : STRIP_X + 1 + c)
+  : (n === 0 ? STRIP_X - 5 + c : STRIP_X + 5 - c);
+// Card outline in (c, y), after Fig. 2: chamfered outer corners, point cut off under the strip.
+const CARD = [[-1, -5.6], [-.2, -5.61], [4.9, -.51], [4.9, .51], [-.2, 5.61], [-1, 5.6]];
+// One column wide: chips' vertical sides sit at ±0.5, so the strip fits between the boards' chips without covering them.
+const STRIP = [[0, -6.6], [.5, -6.1], [.5, 6.1], [0, 6.6], [-.5, 6.1], [-.5, -6.1]]; // pointed ends
+
+// Mask after the patent's Fig. 10: 19 windows on the chip lattice (x + y even),
+// small shaped cut-outs beside five of them, and a T mark for "this side up".
+const OLD_WINDOWS = [[-9, -7], [-3, -7], [2, -8], [3, -5], [-9, -3], [0, -4], [-4, -2], [2, -2], [-6, 0], [0, 0],
+  [-9, 1], [3, 1], [-4, 4], [-8, 4], [2, 4], [-9, 7], [-4, 8], [0, 6], [3, 7]];
+const OLD_MARKS = [
+  { at: [-6, -1.55], shape: 'square' }, { at: [-4, 2.45], shape: 'diamond' }, { at: [-3.9, -3.7], shape: 'circle' },
+  { at: [1.95, -3.5], shape: 'semicircle' }, { at: [1.95, 2.7], shape: 'triangle' }, { at: [-2.85, -9.4], shape: 'tee' },
+];
+const OLD_OUTLINE = [[-10.6, -9.65], [4.6, -9.65], [4.6, 9.65], [-10.6, 9.65]]; // centred on PIVOT so flip/rotate stay put
+
+// The sheet flips and turns about its own middle (lattice point PIVOT, local coords), so it stays in place.
+// Even offsets keep windows on the x + y even lattice.
+const PIVOT = [-3, 0];
+function oldTransform(m, [x, y]) {
+  let v = [(m.flip ? 2 * PIVOT[0] - x : x) - PIVOT[0], y - PIVOT[1]];
+  for (let i = 0; i < m.rot; i++) v = [-v[1], v[0]]; // 90° clockwise
+  return [m.pos[0] + PIVOT[0] + v[0], m.pos[1] + PIVOT[1] + v[1]];
+}
+
+// Windows are square holes set at 45° (diamonds), as drawn in Fig. 10; each frames one chip.
+const windowShape = ([cx, cy], r = .95) => pts([[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]].map(([x, y]) => [x * G, y * G]));
+function markPath([cx, cy], shape) {
+  const r = .22 * G, x = cx * G, y = cy * G;
+  switch (shape) {
+    case 'square':     return closedPath([[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]]);
+    case 'diamond':    return closedPath([[x, y - r * 1.3], [x + r * 1.3, y], [x, y + r * 1.3], [x - r * 1.3, y]]);
+    case 'circle':     return `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 z`;
+    case 'semicircle': return `M${x - r * 1.3} ${y + r * .5} a${r * 1.3} ${r * 1.3} 0 0 1 ${2.6 * r} 0 z`;
+    case 'triangle':   return closedPath([[x - r * 1.2, y - r], [x + r * 1.2, y - r], [x, y + r]]);
+    case 'tee':        return `M${x - r * 1.6} ${y - r} h${3.2 * r} v${r * .9} h${-r * 1.05} v${r * 2} h${-r * 1.1} v${-r * 2} h${-r * 1.05} z`;
+  }
+}
+
+const boardOutline = n => CARD.map(([c, v]) => [boardX(n, c, state.old.arrange) * G, v * G]);
+const boardHandlePos = n => [(n ? STRIP_X + 3 : STRIP_X - 3) * G, 7.4 * G];
+const boardAt = x => x < STRIP_X * G ? 0 : 1;
+
+// Per-system drag behaviour for plane/board handles.
+const PIECE_DRAG = {
+  ncc: { pos: slotHandlePos, at: (x, y) => slotAt(x, y), move: (a, b) => swap(state.ncc.slots, a, b), step: (k, d) => (k + d + 6) % 6, draw: () => renderNCC() },
+  old: { pos: boardHandlePos, at: x => boardAt(x), move: (a, b) => swap(state.old.boards, a, b), step: k => 1 - k, draw: () => renderOld() },
+};
+
+function renderOld() {
+  const { boards, arrange, grey, mask } = state.old;
+  const chips = []; // { x, y, hex, label } in lattice units
+  let out = `<rect class="board" x="${-2 * G}" y="${-8.6 * G}" width="${14 * G}" height="${17.2 * G}" rx="3"/>`;
+
+  boards.forEach((p, n) => {
+    if (p.hue < 0) { out += `<polygon class="slot" points="${pts(boardOutline(n))}"/>`; return; }
+    const hue = HUES[p.hue];
+    const y = v => p.flip ? -v : v;
+    out += `<polygon class="card" points="${pts(CARD.map(([c, v]) => [boardX(n, c, arrange) * G, y(v) * G]))}"/>`;
+    for (const ch of boardChips()) {
+      const hex = sampleGrid(hue.grid, ch.t * 3 / 4, ch.s * 3 / 4);
+      const label = chipLabel(hue, ch.t, ch.s);
+      const x = boardX(n, ch.c, arrange), cy = y(ch.y);
+      chips.push({ x, y: cy, hex, label });
+      out += `<polygon class="chip" points="${slotHex(x, cy)}" fill="${hex}"><title>${label}</title></polygon>`;
+    }
+  });
+
+  // Strip lies over the seam: six chips on the odd rows, white at top.
+  if (grey) {
+    out += `<polygon class="card" points="${pts(STRIP.map(([x, y]) => [(STRIP_X + x) * G, y * G]))}"/>`;
+    GREYS.forEach((g, i) => {
+      const y = 2 * i - 5;
+      chips.push({ x: STRIP_X, y, hex: g, label: GREY_NAMES[i] });
+      out += `<polygon class="chip" points="${slotHex(STRIP_X, y)}" fill="${g}"><title>${GREY_NAMES[i]}</title></polygon>`;
+    });
+  }
+
+  const sheet = closedPath(OLD_OUTLINE.map(([x, y]) => [x * G, y * G]))
+    + OLD_WINDOWS.map(w => closedPath(windowShape(w))).join('')
+    + OLD_MARKS.map(m => markPath(m.at, m.shape)).join('');
+  out += `
+    <g class="mask" data-mask="old" tabindex="0" role="button" aria-label="Mask: drag or use arrow keys to move"
+       transform="translate(${mask.pos[0] * G} ${mask.pos[1] * G}) rotate(${mask.rot * 90} ${PIVOT[0] * G} ${PIVOT[1] * G})${mask.flip ? ` translate(${2 * PIVOT[0] * G} 0) scale(-1 1)` : ''}">
+      <path class="mask-sheet" fill-rule="evenodd" d="${sheet}"/>
+      <path class="mask-edge" d="${sheet}"/>
+    </g>`;
+
+  // Drag handles below each board, above the mask: drop on the other side to swap boards.
+  if (slotDrag?.sys === 'old') out += `<polygon class="drop-target" points="${pts(boardOutline(slotDrag.target))}"/>`;
+  boards.forEach((p, n) => {
+    if (p.hue < 0) return;
+    out += handleMarkup('old', n, p.hue, boardHandlePos(n),
+      `Move ${HUES[p.hue].name} board to the other side: drag across the strip, or use left/right arrow keys`);
+  });
+  $('old-svg').innerHTML = out;
+
+  const picks = OLD_WINDOWS.map(w => {
+    const [x, y] = oldTransform(mask, w);
+    return chips.find(ch => ch.x === x && ch.y === y);
+  }).filter(Boolean);
+  selectedList($('old-selected'), picks, 'No chips under the mask windows. Drag the mask over the boards.');
+}
+
+// Nearest lattice point with x + y even.
+function diagRound(fx, fy) {
+  let x = Math.round(fx), y = Math.round(fy);
+  if ((x + y) % 2) Math.abs(fx - x) > Math.abs(fy - y) ? x += Math.sign(fx - x) || 1 : y += Math.sign(fy - y) || 1;
+  return [x, y];
+}
+
+/* ---------- copy hex to clipboard ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1400);
+}
+async function copyHex(hex) {
+  try { await navigator.clipboard.writeText(hex); toast(`Copied ${hex}`); }
+  catch { toast(`Couldn't copy ${hex}`); }
+}
+// Any chip in the layouts, or any tile in "Selected colors".
+document.addEventListener('click', e => {
+  const el = e.target.closest?.('.chip, [data-copy]');
+  if (el) copyHex(el.dataset.copy ?? el.getAttribute('fill'));
+});
+
+/* ---------- render + events ---------- */
+const version = () => form.elements.version.value; // 'ncc' | 'old', same as the state keys
+
+function render() {
+  renderWheel();
+  syncPieceControls('ncc');
+  syncPieceControls('old');
+  document.querySelectorAll('[data-grey]').forEach(c => { c.checked = state[c.dataset.grey].grey; });
+  document.querySelectorAll('[name="arrange"]').forEach(r => { r.checked = r.value === state.old.arrange; });
+  if (version() === 'ncc') renderNCC(); else renderOld();
+}
+
+const clampNcc = ([q, r]) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) > 7 ? null : [q, r];
+const clampOld = ([x, y]) => (x < -6 || x > 16 || y < -12 || y > 10) ? null : [x, y];
+
+function setMaskPos(v, pos) {
+  const next = (v === 'ncc' ? clampNcc : clampOld)(pos);
+  if (next) state[v].mask.pos = next;
+}
+
+// Harmony radios sit outside the form element, so listen on document.
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'base' || t.name === 'harmony') resetLayouts();
+  if (t.dataset.pick) togglePick(t.dataset.pick, Number(t.value), t.checked);
+  if (t.name === 'arrange') state.old.arrange = t.value;
+  if (t.dataset.grey) state[t.dataset.grey].grey = t.checked;
+  render();
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const v = version(), m = state[v].mask;
+  switch (b.dataset.act) {
+    case 'mrot': m.rot = (m.rot + 1) % (v === 'ncc' ? 6 : 4); break;
+    case 'mflip': m.flip = !m.flip; break;
+    case 'mreset': Object.assign(m, { pos: MASK_HOME[v], rot: 0, flip: false }); break;
+    case 'prot': { const p = pieceOf('ncc', Number(b.dataset.hue)); if (p) p.rot = (p.rot + 1) % 3; break; }
+    case 'pflip': { const p = pieceOf(b.dataset.piece, Number(b.dataset.hue)); if (p) p.flip = !p.flip; break; }
+  }
+  render();
+});
+
+// Arrow keys on a focused mask. Hex lattice: left/right zig-zag to stay level. Diagonal lattice: steps of 2 keep x + y even.
+document.addEventListener('keydown', e => {
+  const h = e.target.closest?.('[data-handle]');
+  if (h && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault();
+    const sys = h.dataset.sys, k = Number(h.dataset.handle), to = PIECE_DRAG[sys].step(k, e.key === 'ArrowRight' ? 1 : -1);
+    PIECE_DRAG[sys].move(k, to);
+    render();
+    document.querySelector(`[data-sys="${sys}"][data-handle="${to}"]`)?.focus();
+    return;
+  }
+  const g = e.target.closest?.('[data-mask]');
+  if (!g || !e.key.startsWith('Arrow')) return;
+  e.preventDefault();
+  const v = g.dataset.mask, [q, r] = state[v].mask.pos;
+  const even = ((q % 2) + 2) % 2 === 0;
+  const moves = v === 'ncc'
+    ? { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, even ? 1 : 0], ArrowRight: [1, even ? -1 : 0] }
+    : { ArrowUp: [0, -2], ArrowDown: [0, 2], ArrowLeft: [-2, 0], ArrowRight: [2, 0] };
+  const [dq, dr] = moves[e.key];
+  setMaskPos(v, [q + dq, r + dr]);
+  render();
+  document.querySelector(`[data-mask="${v}"]`).focus(); // re-render replaced the node
+});
+
+// Drag the mask; position snaps to the lattice.
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest?.('[data-handle]');
+  if (h) {
+    const svg = h.ownerSVGElement, sys = h.dataset.sys, k = Number(h.dataset.handle), [x, y] = PIECE_DRAG[sys].pos(k);
+    slotDrag = { sys, from: k, x, y, target: k, ctm: svg.getScreenCTM().inverse() };
+    svg.setPointerCapture(e.pointerId);
+    PIECE_DRAG[sys].draw();
+    return;
+  }
+  const g = e.target.closest?.('[data-mask]');
+  if (!g) return;
+  const svg = g.ownerSVGElement, v = g.dataset.mask;
+  drag = { v, ctm: svg.getScreenCTM().inverse(), x: e.clientX, y: e.clientY, start: [...state[v].mask.pos] };
+  svg.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (slotDrag) {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(slotDrag.ctm);
+    Object.assign(slotDrag, { x: p.x, y: p.y, target: PIECE_DRAG[slotDrag.sys].at(p.x, p.y) });
+    PIECE_DRAG[slotDrag.sys].draw();
+    return;
+  }
+  if (!drag) return;
+  const p0 = new DOMPoint(drag.x, drag.y).matrixTransform(drag.ctm);
+  const p1 = new DOMPoint(e.clientX, e.clientY).matrixTransform(drag.ctm);
+  const dx = p1.x - p0.x, dy = p1.y - p0.y;
+  const d = drag.v === 'ncc'
+    ? cubeRound(dx / W, dy / S - dx / W / 2)
+    : diagRound(dx / G, dy / G);
+  const before = key(state[drag.v].mask.pos);
+  setMaskPos(drag.v, axAdd(drag.start, d));
+  if (key(state[drag.v].mask.pos) !== before) render();
+});
+document.addEventListener('pointerup', () => {
+  drag = null;
+  if (!slotDrag) return;
+  const { sys, from, target } = slotDrag;
+  slotDrag = null;
+  PIECE_DRAG[sys].move(from, target); // swaps with whatever was there, empty or not
+  render();
+});
+document.addEventListener('pointercancel', () => { drag = null; if (slotDrag) { slotDrag = null; render(); } });
+
+function cubeRound(fq, fr) {
+  const fs = -fq - fr;
+  let q = Math.round(fq), r = Math.round(fr), s = Math.round(fs);
+  const dq = Math.abs(q - fq), dr = Math.abs(r - fr), ds = Math.abs(s - fs);
+  if (dq > dr && dq > ds) q = -r - s; else if (dr > ds) r = -q - s;
+  return [q, r];
+}
+
+resetLayouts();
+render();
+
+/* ---------- self-checks ---------- */
+// Triangle mark reproduces the patent's three red triads.
+{
+  const codes = (b, offs) => offs.map(o => HUES[(b + o) % N].code).sort().join();
+  const triads = [0, 3, 7].map(b => codes(b, HARMONIES.find(h => h.id === 'triad').offsets));
+  for (const t of [['R', 'YG', 'B'], ['R', 'Y', 'T'], ['R', 'YG', 'T']]) console.assert(triads.includes(t.sort().join()), 'patent triad missing', t);
+}
+// Interpolation hits the source chips exactly at whole steps.
+for (const h of HUES) for (let t = 0; t <= 3; t++) for (let s = 0; t + s <= 3; s++) {
+  console.assert(sampleGrid(h.grid, t, s) === h.grid[t][s], 'sampleGrid drift', h.code, t, s);
+}
+// Each sector is a 10-chip 4-3-2-1 triangle, and sectors + grey ring never overlap.
+{
+  const seen = new Set(E.map(key));
+  for (let k = 0; k < 6; k++) for (const c of sectorCells(k)) {
+    console.assert(!seen.has(key(c.ax)), 'overlapping cell', k, c.ax);
+    seen.add(key(c.ax));
+  }
+  console.assert(seen.size === 66, 'expected 60 plane chips + 6 greys');
+}
+// First-system mask: lattice math matches the drawn transform, and windows stay on the lattice.
+for (let rot = 0; rot < 4; rot++) for (const flip of [false, true]) {
+  let mtx = new DOMMatrix().rotate(0, 0, rot * 90);
+  mtx = new DOMMatrix().translate(PIVOT[0], PIVOT[1]).multiply(mtx).translate(-PIVOT[0], -PIVOT[1]);
+  if (flip) mtx = mtx.translate(2 * PIVOT[0], 0).scale(-1, 1);
+  for (const w of OLD_WINDOWS) {
+    const p = new DOMPoint(...w).matrixTransform(mtx), got = oldTransform({ pos: [0, 0], rot, flip }, w);
+    console.assert(Math.hypot(p.x - got[0], p.y - got[1]) < 1e-9 && Math.abs(got[0] + got[1]) % 2 === 0, 'old mask transform', rot, flip, w);
+  }
+}
+// First system keeps at most two colors; a third pick replaces the least recently picked one.
+{
+  const saved = structuredClone(state.old);
+  state.old.boards = [{ ...EMPTY(), hue: 0 }, { ...EMPTY(), hue: 4 }];
+  state.old.picked = [0, 4];
+  togglePick('old', 8, true);
+  console.assert(state.old.boards.map(b => b.hue).join() === '8,4' && state.old.picked.join() === '4,8', 'LRU replace', state.old);
+  togglePick('old', 4, false);
+  togglePick('old', 0, true);
+  console.assert(state.old.boards.map(b => b.hue).join() === '8,0', 'refill empty board', state.old);
+  state.old = saved;
+  const ncc = structuredClone(state.ncc.slots);
+  togglePick('ncc', 5, true);
+  console.assert(state.ncc.slots.some(p => p.hue === 5), 'culler adds to empty slot');
+  state.ncc.slots = ncc;
+}
+// Value/hue sort: white before black, and within a band red comes before blue.
+console.assert(byValueThenHue({ hex: '#eeeeee' }, { hex: '#222222' }) < 0, 'value order');
+console.assert(Math.abs(lightHue('#ffffff').L - 1) < 1e-3 && lightHue('#808080').hue === -1, 'oklab');
+// Each handle sits in its own sector.
+for (let k = 0; k < 6; k++) console.assert(slotAt(...slotHandlePos(k)) === k, 'handle sector mismatch', k);
+// Lattice moves agree with the SVG rotate/flip the mask is drawn with.
+for (let rot = 0; rot < 6; rot++) for (const flip of [false, true]) for (const w of NCC_WINDOWS) {
+  const [lx, ly] = axXY(w), x = flip ? -lx : lx, a = rot * Math.PI / 3;
+  const want = [x * Math.cos(a) - ly * Math.sin(a), x * Math.sin(a) + ly * Math.cos(a)];
+  const got = axXY(nccTransform({ pos: [0, 0], rot, flip }, w));
+  console.assert(Math.hypot(want[0] - got[0], want[1] - got[1]) < 1e-6, 'mask transform mismatch', rot, flip, w);
+}
+// 1954 boards: 15 chips with pure at the point, tint/shade at the long edge's ends; boards and strip never collide.
+{
+  const ch = boardChips();
+  console.assert(ch.length === 15, 'board should have 15 chips');
+  const at = (c, y) => ch.find(k => k.c === c && k.y === y);
+  console.assert(at(4, 0).t === 0 && at(4, 0).s === 0 && at(0, -4).t === 4 && at(0, 4).s === 4, 'board corners wrong');
+  for (const arrange of ['out', 'in']) for (const n of [0, 1]) for (const k of ch) {
+    console.assert((boardX(n, k.c, arrange) + k.y) % 2 === 0, 'chip off the diagonal lattice', arrange, n, k);
+  }
+  for (const w of OLD_WINDOWS) console.assert(Math.abs(w[0] + w[1]) % 2 === 0, 'window off lattice', w);
+  console.assert(GREYS.every((_, i) => (STRIP_X + 2 * i - 5) % 2 === 0), 'strip off lattice');
+  console.assert(diagRound(.4, .4).join() === '0,0' && diagRound(.9, .2).join() === '1,1', 'diagRound');
+  for (const arrange of ['out', 'in']) {
+    const xs = [0, 1].map(n => new Set(ch.map(k => boardX(n, k.c, arrange))));
+    console.assert(![...xs[0]].some(x => xs[1].has(x) || x === STRIP_X) && !xs[1].has(STRIP_X), 'board overlap', arrange);
+  }
+}
+</script>

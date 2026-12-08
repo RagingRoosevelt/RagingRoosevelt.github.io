@@ -1,0 +1,295 @@
+/* Edith Miller Color Harmony Selector. Colors, font and radius come from layout_default.css. */
+.miller {
+  --ink: var(--color-text);
+  --accent: var(--color-text);
+  --on-accent: var(--color-contrast-inverse);
+  --muted: color-mix(in oklch, var(--color-text) 75%, transparent);
+  --line: color-mix(in oklch, var(--color-text) 25%, transparent);
+  --panel: hsl(0 0% 100% / .55); /* same wash as the site's table rows */
+  --board: #e4ded1;
+  --card: #fdfcf9;
+  --sheet: #ffffff;
+  --copy-cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='white' stroke='black' stroke-width='1.5'><rect x='2.75' y='2.75' width='12' height='14' rx='2'/><rect x='8.75' y='7.25' width='12' height='14' rx='2'/></svg>") 3 3, copy; /* two overlapping sheets, falls back to the system copy cursor */
+  /* main is a fit-content column; give the app a real width (200px = nav column). */
+  inline-size: min(60rem, 100vw - 200px - 2 * var(--principle-padding));
+  line-height: 1.5;
+
+  & * { box-sizing: border-box; }
+  & h1, & h2, & h3 { line-height: 1.15; text-wrap: balance; }
+  & p { text-wrap: pretty; }
+  & small { color: var(--muted); }
+  & .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  & .intro { max-inline-size: 70ch; }
+
+  & .miller-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+  }
+  & section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    & > h2 { margin-block: 0 1rem; font-size: 1.15rem; }
+  }
+  & .tool { grid-column: 1 / -1; }
+  & .credits { color: var(--muted); font-size: .875rem; max-inline-size: 75ch; margin-block-start: 2rem; }
+
+  /* Only the chosen version's layout tools show. */
+  &:has(#version-1954:checked) #tool-ncc,
+  &:has(#version-ncc:checked) #tool-1954 { display: none; }
+
+  & fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+  & legend { font-weight: 600; margin-block-end: .5rem; padding: 0; }
+
+  /* ---- hue wheel ---- */
+  & .ring {
+    position: relative;
+    inline-size: min(100%, 22rem);
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+  & .disc {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+    & .disc-face { fill: var(--panel); stroke: var(--line); }
+    & .rotor {
+      transition: rotate .5s cubic-bezier(.3, .7, .3, 1);
+      @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
+    & .shape { fill: color-mix(in oklab, var(--accent) 8%, transparent); stroke: var(--accent); stroke-width: .6; stroke-linejoin: round; }
+    & .mark, & .pointer { fill: var(--accent); }
+  }
+  & .hue {
+    --a: calc(var(--i) * 360deg / 11 - 90deg);
+    position: absolute;
+    left: calc(50% + cos(var(--a)) * 40%);
+    top: calc(50% + sin(var(--a)) * 40%);
+    translate: -50% -50%;
+    cursor: pointer;
+    border-radius: .4rem;
+    transition: scale .2s, filter .2s;
+    & input { position: absolute; opacity: 0; pointer-events: none; }
+    & .hex {
+      display: grid;
+      place-items: center;
+      inline-size: 3.2rem;
+      aspect-ratio: 1.15;
+      clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+      background: var(--swatch);
+      font-weight: 700;
+      font-size: .8rem;
+      color: white;
+      text-shadow: 0 0 3px rgb(0 0 0 / .6);
+      @supports (color: contrast-color(red)) {
+        color: contrast-color(var(--swatch));
+        text-shadow: none;
+      }
+    }
+    &:not([data-member]) { filter: saturate(.25) opacity(.45); }
+    &:has(input:checked) { scale: 1.2; }
+    &:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+    &:hover { filter: none; }
+  }
+
+  /* ---- radio cards (harmony, version) ---- */
+  & .choices {
+    display: grid;
+    gap: .4rem;
+    & label {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: .6rem;
+      align-items: baseline;
+      padding: .55rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      &:has(input:checked) { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 8%, transparent); }
+      &:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+      & input { accent-color: var(--accent); margin: 0; }
+      & small { grid-column: 2; }
+    }
+    /* Harmony picker: two columns, names may wrap onto a second line. */
+    &.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      & label { align-items: center; min-block-size: 3.4em; line-height: 1.25; text-wrap: balance; }
+      @media (width < 40rem) { & label { padding: .45rem .55rem; column-gap: .45rem; font-size: .9rem; } }
+    }
+  }
+  & .summary { margin-block: 1rem 0; font-weight: 600; }
+
+  /* ---- layout tools ---- */
+  & .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1.25rem;
+    align-items: center;
+    padding-block-end: .9rem;
+    margin-block-end: 1rem;
+    border-block-end: 1px solid var(--line);
+  }
+  & .group {
+    display: flex;
+    gap: .3rem;
+    align-items: center;
+    & > .group-label { font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-inline-end: .2rem; }
+  }
+  & .pieces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    & li { display: flex; gap: .15rem; align-items: center; }
+  }
+  & .pick {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border-radius: 50%;
+    margin-inline-end: .25rem;
+    cursor: pointer;
+    & input { position: absolute; opacity: 0; pointer-events: none; }
+    &:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+    /* checkbox badge */
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline-end: -.05rem;
+      inset-block-end: -.05rem;
+      display: grid;
+      place-items: center;
+      inline-size: .72rem;
+      block-size: .72rem;
+      border-radius: .2rem;
+      border: 1.5px solid var(--accent);
+      background: white;
+      font-size: .55rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    &:has(input:checked)::after { content: '✓'; background: var(--accent); color: var(--on-accent); }
+  }
+  & .swatch {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15);
+    transition: opacity .15s;
+    .pick:not(:has(input:checked)) & { opacity: .4; }
+  }
+  /* Small icon buttons; beats the site's `main button` padding. */
+  & .btn {
+    font: inherit;
+    color: inherit;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: var(--border-radius);
+    padding: .2rem .45rem;
+    cursor: pointer;
+    min-inline-size: 1.9rem;
+    &:hover { border-color: var(--accent); }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    &[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+    &:disabled { opacity: .35; cursor: default; }
+  }
+  & .segmented {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    & label { padding: .2rem .6rem; font-size: .85rem; cursor: pointer; }
+    & label + label { border-inline-start: 1px solid var(--line); }
+    & label:has(input:checked) { background: var(--accent); color: var(--on-accent); }
+    & label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
+    & input { position: absolute; opacity: 0; pointer-events: none; }
+  }
+  & .toggle { display: flex; gap: .35rem; align-items: center; font-size: .85rem; cursor: pointer; }
+  & .workspace {
+    margin: 0 0 1rem;
+    & svg { inline-size: 100%; max-inline-size: 46rem; block-size: auto; display: block; margin-inline: auto; touch-action: none; user-select: none; }
+    & figcaption { font-size: .8rem; color: var(--muted); margin-block-start: .5rem; max-inline-size: 70ch; }
+  }
+
+  /* ---- svg pieces ---- */
+  & .board { fill: var(--board); }
+  & .slot { fill: #cfc8b9; }
+  & .card { fill: var(--card); stroke: #2a2725; stroke-width: .35; }
+  & .chip { stroke: rgb(0 0 0 / .12); stroke-width: .2; cursor: var(--copy-cursor); }
+  & .mask {
+    cursor: grab;
+    &:active { cursor: grabbing; }
+    &:focus { outline: none; }
+    &:focus-visible .mask-edge { stroke: #2f6fd6; stroke-width: .9; }
+    & .mask-sheet { fill: var(--sheet); filter: drop-shadow(0 .5px 1.5px rgb(0 0 0 / .35)); }
+    & .mask-edge { fill: none; stroke: #2a2725; stroke-width: .35; pointer-events: none; }
+  }
+  /* Read straight from the checkbox so a browser-restored check state can't disagree with the look. */
+  & .tool:has([data-translucent]:checked) .mask-sheet { opacity: .85; }
+  & .handle {
+    cursor: grab;
+    & circle { stroke: #2a2725; stroke-width: .5; filter: drop-shadow(0 .4px 1px rgb(0 0 0 / .4)); }
+    & path { stroke: #fff; stroke-width: 1.1; stroke-linecap: round; }
+    &.dragging { cursor: grabbing; }
+    &:focus { outline: none; }
+    &:focus-visible circle { stroke: #2f6fd6; stroke-width: 1.2; }
+  }
+  & .drop-target { fill: none; stroke: #2f6fd6; stroke-width: .9; stroke-dasharray: 2 1.5; }
+
+  /* ---- selected palette ---- */
+  & .selected {
+    display: block;
+    & h3 { font-size: 1rem; margin: 0 0 .5rem; }
+    & ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+    & li { display: grid; gap: .2rem; inline-size: 5.5rem; font-size: .72rem; }
+    & .tile {
+      block-size: 3rem;
+      border: 0;
+      padding: 0;
+      border-radius: var(--border-radius);
+      background: var(--swatch);
+      box-shadow: inset 0 0 0 1px rgb(127 127 127 / .3);
+      cursor: var(--copy-cursor);
+      &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    }
+    & code { font-size: .75rem; }
+    & p { margin: 0; color: var(--muted); font-size: .875rem; }
+  }
+
+  & .toast {
+    position: fixed;
+    inset-block-end: 1rem;
+    inset-inline: 0;
+    margin: 0 auto;
+    inline-size: fit-content;
+    padding: .45rem .9rem;
+    border-radius: var(--border-radius);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: .875rem;
+    opacity: 0;
+    translate: 0 .5rem;
+    transition: opacity .2s, translate .2s;
+    pointer-events: none;
+    &.show { opacity: 1; translate: 0 0; }
+  }
+
+  /* Nav stacks above content here (layout_default.css), so no nav column to subtract. */
+  @media (max-width: 850px) { inline-size: calc(100vw - 2 * var(--principle-padding)); }
+  /* Phones: trim the gutters and let the layout drawing run edge to edge of its card. */
+  @media (width < 40rem) {
+    & section { padding: 1rem; }
+    & .workspace { margin-inline: -1rem; & figcaption { padding-inline: 1rem; } }
+  }
+}

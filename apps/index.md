@@ -22,7 +22,11 @@ tried to make something useful for each one so I figured I'd post them.
 ### Image editing tools
 - [Image cropping tool](./image_cropper.html)
 - [Thumbnail maker](./thumbnailer.html)
+
+### Design tools
+- [Edith Miller Color Harmony Selector](./miller_color_harmony.html)
 - [Zine assembler](./zine_assembler.html)
+- [Poster tiler](./poster_tiler.html)
 
 ### Toy tools (hand coded)
 - [Parametric OkLCH Color Theme Demo](./parametric_oklch_theme_demo.html)
